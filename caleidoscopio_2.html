@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Il caleidoscopio segreto di Geronimo – Livello 3</title>
+<style>
+:root { --ink:#243047; --blue:#2463a6; --cream:#fff8e9; }
+* { box-sizing:border-box; }
+body { margin:0; font-family:system-ui,-apple-system,Segoe UI,sans-serif; color:var(--ink); background:#eef3f8; }
+main { max-width:1100px; margin:auto; padding:20px; }
+header,.panel { background:white; border-radius:18px; padding:18px 22px; box-shadow:0 3px 14px #1e355014; }
+h1 { margin:0 0 4px; font-size:clamp(1.5rem,3vw,2.2rem); }
+.subtitle { margin:0 0 8px; font-weight:700; color:var(--blue); }
+header p { line-height:1.45; }
+header p:last-child { margin-bottom:0; }
+.level { display:inline-block; background:#e8eef8; color:#24558b; font-size:.8rem; font-weight:750; padding:4px 9px; border-radius:20px; margin-bottom:8px; }
+.layout { display:grid; grid-template-columns:minmax(280px,1.1fr) minmax(310px,.9fr); gap:18px; margin-top:18px; align-items:start; }
+h2 { font-size:1.15rem; margin:0 0 12px; }
+canvas { display:block; width:100%; max-width:560px; height:auto; margin:auto; }
+.code { margin-top:14px; background:#172235; color:#e7f0ff; padding:13px 15px; border-radius:12px; font:.87rem/1.65 ui-monospace,SFMono-Regular,Consolas,monospace; overflow-wrap:anywhere; }
+.code .var { color:#ffd477; }
+.row { display:grid; grid-template-columns:34px 1fr 82px; gap:9px; align-items:center; margin-bottom:9px; }
+.row b { display:grid; place-items:center; height:34px; border-radius:50%; background:#e8eef8; color:#24558b; }
+.head { font-weight:650; font-size:.9rem; margin-bottom:5px; }
+input,select { width:100%; min-width:0; height:48px; padding:9px; border:1px solid #b9c6d5; border-radius:9px; font:inherit; font-size:1.05rem; background:white; color:var(--ink); }
+.colors { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:14px; padding:12px; background:var(--cream); border-radius:12px; font-size:.9rem; }
+.colors span { display:flex; align-items:center; gap:6px; }
+.colors i { width:16px; height:16px; flex:none; border-radius:5px; border:1px solid #24304766; }
+.shapes { margin-top:10px; padding:12px; background:var(--cream); border-radius:12px; font-size:.9rem; display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:8px; }
+.actions { display:flex; flex-wrap:wrap; gap:9px; margin-top:14px; }
+button { border:0; border-radius:10px; padding:13px 17px; font:650 .95rem system-ui,sans-serif; cursor:pointer; }
+button.primary { background:var(--blue); color:white; }
+button.secondary { background:#e8eef5; color:var(--ink); }
+button:focus-visible,input:focus-visible,select:focus-visible { outline:3px solid #f0b52c; outline-offset:2px; }
+#message { min-height:54px; margin-top:12px; border-radius:10px; padding:12px; background:#f2f5f8; line-height:1.4; }
+#message.good { background:#e4f4e9; color:#205c37; }
+#message.bad { background:#fff0e8; color:#87401f; }
+.hint { color:#58677c; font-size:.89rem; line-height:1.45; }
+footer { text-align:center; color:#66758a; font-size:.8rem; padding:16px; }
+@media(max-width:740px) { .layout { grid-template-columns:1fr; } main { padding:12px; } header,.panel { padding:14px; } }
+.magic { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:14px 0 0; }
+.magic label { font-weight:700; font-size:.85rem; }
+.missions { margin-top:14px; padding:12px; border-radius:12px; background:#fff1a8; border:3px dashed #ff7a00; line-height:1.9; }
+.missions .done { font-weight:750; color:#08723a; }
+body { background:linear-gradient(160deg,#bfe6ff,#ffe0f0) fixed; }
+header { background:#ffd500; }
+.subtitle { color:#a3001e; }
+button.primary { background:#ff2d3f; font-size:1.1rem; }
+canvas { border-radius:50%; }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="level">LIVELLO 3 · SFIDA FINALE</div>
+  <h1>🧀 Il caleidoscopio segreto di Geronimo</h1>
+  <div class="subtitle">Livello 3 – La sfida finale della squadra</div>
+  <p>La redazione del Topazia Times ha trovato una macchina misteriosa: il caleidoscopio di Geronimo! Per farla funzionare servono almeno tre componenti della squadra. Ognuno dovrà inserire il proprio nome e scegliere un numero. Il computer trasformerà le vostre scelte in una fantastica composizione geometrica!</p>
+</header>
+<div class="layout">
+  <section class="panel">
+    <h2>Il caleidoscopio di Topazia</h2>
+    <canvas id="canvas" width="600" height="600" role="img" aria-label="Disegno del caleidoscopio"></canvas>
+    <div class="code" id="summary" aria-live="polite"></div>
+  </section>
+  <section class="panel">
+    <h2>La squadra</h2>
+    <p class="hint">Scrivete il nome e scegliete un numero. I primi <b>tre</b> nomi sono obbligatori, il quarto e il quinto sono facoltativi.</p>
+    <div class="row head"><span>N.</span><span>NOME</span><span>Numero</span></div>
+    <div id="team"></div>
+    <div class="colors" id="colors" aria-label="Legenda dei colori"></div>
+    <div class="shapes" id="shapes" aria-label="Legenda delle iniziali e delle forme"></div>
+    <p class="hint"><b>Le magie di Geronimo:</b> cambiale e guarda cosa succede!</p>
+    <div class="magic">
+      <label>Magia<select id="magic"><option value="anelli">Anelli</option><option value="esplosione">Esplosione</option><option value="spirale">Spirale</option></select></label>
+      <label>Specchi<select id="mirrors"><option>4</option><option>6</option><option selected>8</option><option>12</option></select></label>
+      <label>Velocità<select id="speed"><option value="0">Fermo</option><option value="1" selected>Lento</option><option value="4">Turbo</option></select></label>
+    </div>
+    <div class="actions">
+      <button class="primary" id="create">▶ CREA IL CALEIDOSCOPIO</button>
+      <button class="secondary" id="reset">↺ NUOVA SQUADRA</button>
+    </div>
+    <div id="message" role="status" aria-live="polite"></div>
+    <div class="missions" id="missions"></div>
+    <p class="hint">L'iniziale del nome decide la forma, il numero decide il colore. Il primo partecipante è l'anello più vicino al centro.</p>
+  </section>
+</div>
+<footer>Attività didattica: variabili, dati in ingresso, regole e risultato.</footer>
+</main>
+<script>
+// Per modificare colori e forme basta cambiare questi due elenchi
+const COLORS = [["Giallo","#ffd500"],["Blu","#0a7cff"],["Rosso","#ff2d3f"],["Verde","#12c75a"],["Viola","#a23cff"],["Arancione","#ff7a00"]];
+const SHAPES = ["Cerchio","Triangolo","Stella","Quadrato","Rombo","Fiore"];
+const $ = id => document.getElementById(id);
+const ctx = $("canvas").getContext("2d");
+
+function buildPage() {
+  for (let i=1; i<=5; i++) {
+    const options = COLORS.map((c,n) => "<option"+(n+1===i ? " selected" : "")+">"+(n+1)+"</option>").join("");
+    $("team").insertAdjacentHTML("beforeend",
+      '<div class="row"><b>'+i+'</b>'+
+      '<input id="name'+i+'" maxlength="20" autocomplete="off" aria-label="Nome del partecipante '+i+'" placeholder="'+(i>3 ? "Facoltativo" : "Il tuo nome")+'">'+
+      '<select id="number'+i+'" autocomplete="off" aria-label="Numero del partecipante '+i+'">'+options+'</select></div>');
+  }
+  $("colors").innerHTML = COLORS.map((c,n) => '<span><i style="background:'+c[1]+'"></i>'+(n+1)+" "+c[0]+"</span>").join("");
+  // le lettere di ogni forma sono calcolate con la stessa regola del disegno
+  const letters = [..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"];
+  $("shapes").innerHTML = SHAPES.map((s,n) => "<span>"+"●▲★■◆✿"[n]+" <b>"+s+"</b>: "+letters.filter(l => shapeOf(l)===n).join(" ")+"</span>").join("");
+}
+
+// È → E, così anche i nomi con l'accento funzionano
+function initialOf(name) {
+  const first = name.normalize("NFD").charAt(0).toUpperCase();
+  return /[A-Z]/.test(first) ? first : "";
+}
+// A=1 … Z=26, resto della divisione per 6 (resto 0 = sesta forma)
+function shapeOf(initial) {
+  const rest = (initial.charCodeAt(0) - 64) % 6;
+  return (rest || 6) - 1;
+}
+
+// Disegna una forma in (0,0); la punta guarda verso l'alto
+function drawShape(type, size, color) {
+  ctx.beginPath();
+  const polygon = points => points.forEach(([x,y]) => ctx.lineTo(x*size, y*size));
+  if (type===0) ctx.arc(0, 0, size*.85, 0, Math.PI*2);
+  if (type===1) polygon([[0,-1.1],[1,.7],[-1,.7]]);
+  if (type===2) for (let i=0; i<10; i++) {
+    const a = i*Math.PI/5, r = (i%2 ? .5 : 1.15)*size;
+    ctx.lineTo(Math.sin(a)*r, -Math.cos(a)*r);
+  }
+  if (type===3) polygon([[-.8,-.8],[.8,-.8],[.8,.8],[-.8,.8]]);
+  if (type===4) polygon([[0,-1.2],[.75,0],[0,1.2],[-.75,0]]);
+  if (type===5) for (let i=0; i<6; i++) {
+    const a = i*Math.PI/3, x = Math.sin(a)*size*.62, y = -Math.cos(a)*size*.62;
+    ctx.moveTo(x+size*.46, y);
+    ctx.arc(x, y, size*.46, 0, Math.PI*2);
+  }
+  ctx.closePath();
+  ctx.fillStyle = color; ctx.strokeStyle = "#243047"; ctx.lineWidth = 1.5;
+  ctx.stroke(); ctx.fill();
+  ctx.beginPath(); ctx.arc(0, 0, size*.24, 0, Math.PI*2);
+  ctx.fillStyle = "#fff8e9"; ctx.fill();
+}
+
+function circle(radius, fill, stroke, width=3) {
+  ctx.beginPath(); ctx.arc(0, 0, radius, 0, Math.PI*2);
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width; ctx.stroke(); }
+}
+
+let current = [], settings = { magic:"anelli", mirrors:8, speed:0 }, angle = 0;
+
+// Disegna una forma alla distanza e all'angolo indicati
+function place(a, radius, shape, size, color) {
+  ctx.save(); ctx.rotate(a); ctx.translate(0, -radius);
+  drawShape(shape, size, color);
+  ctx.restore();
+}
+
+function drawKaleidoscope(team) {
+  const m = settings.mirrors, step = 2*Math.PI/m, inner = 80, ring = (280-inner) / (team.length || 3);
+  ctx.clearRect(0, 0, 600, 600);
+  ctx.save();
+  ctx.translate(300, 300);
+  circle(294, "#111a45", "#ffd500", 8);
+  ctx.rotate(angle);
+  for (let i=0; i<m; i++) { // spicchi colorati: gli specchi
+    ctx.beginPath(); ctx.moveTo(0,0); ctx.arc(0, 0, 287, i*step, (i+.5)*step);
+    ctx.fillStyle = team.length ? COLORS[team[i%team.length].number-1][1]+"38" : "#ffffff14"; ctx.fill();
+  }
+  team.forEach((p, n) => {
+    const color = COLORS[p.number-1][1], radius = inner + ring*(n+.5);
+    if (settings.magic === "anelli") {
+      const count = m * Math.max(1, Math.round(2*Math.PI*radius / (m*ring*.9)));
+      circle(radius, null, color+"66", 5);
+      for (let i=0; i<count; i++) place(i*2*Math.PI/count, radius, p.shape, Math.min(ring*.37, 26), color);
+    }
+    for (let i=0; i<m; i++) {
+      if (settings.magic === "esplosione") {
+        const size = Math.min(ring*.55, radius*Math.sin(Math.PI/m)*.8);
+        place(i*step, radius, p.shape, size, color);
+        place((i+.5)*step, radius+ring*.2, p.shape, size*.4, color);
+      }
+      if (settings.magic === "spirale") for (let j=0; j<3; j++) {
+        const r = inner + ring*(n + (j+.5)/3);
+        place(i*step + (r-inner)*.012, r, p.shape, Math.min(9 + (r-inner)*.09, r*Math.sin(Math.PI/m)*.8, (289-r)/1.2), color);
+      }
+    }
+  });
+  ctx.rotate(-angle);
+  circle(inner-6, "white", "#ffd500", 6);
+  ctx.fillStyle = "#111a45"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.font = "bold "+(team.length>3 ? 21 : 30)+"px system-ui, sans-serif";
+  ctx.fillText(team.length ? team.map(p => p.initial).join(" · ") : "?", 0, 2);
+  ctx.restore();
+}
+
+function animate() {
+  if (settings.speed && current.length) { angle += .002*settings.speed; drawKaleidoscope(current); }
+  requestAnimationFrame(animate);
+}
+
+// Missioni: ognuna è una condizione "vero o falso"
+const MISSIONS = [
+  ["Arcobaleno: tutti con colori diversi", t => new Set(t.map(p => p.number)).size === t.length],
+  ["Squadra unita: tutti con lo stesso colore", t => new Set(t.map(p => p.number)).size === 1],
+  ["Trova un nome in codice che crea una Stella", t => t.some(p => p.shape === 2)],
+  ["Tornado: Spirale, 12 specchi e Turbo", () => settings.magic === "spirale" && settings.mirrors === 12 && settings.speed === 4]
+];
+const done = new Set();
+function showMissions() {
+  $("missions").innerHTML = "<b>🧀 Missioni di Geronimo: "+done.size+" formaggi su "+MISSIONS.length+"</b><br>" +
+    MISSIONS.map((q,i) => '<span class="'+(done.has(i) ? "done" : "")+'">'+(done.has(i) ? "🧀 " : "🔒 ")+q[0]+"</span>").join("<br>");
+}
+
+function say(msg, kind="") { $("message").textContent = msg; $("message").className = kind; }
+
+function create() {
+  const team = [], problems = [];
+  for (let i=1; i<=5; i++) {
+    const name = $("name"+i).value.trim();
+    if (!name) { if (i<=3) problems.push("manca il nome del partecipante "+i); continue; }
+    const initial = initialOf(name);
+    if (!initial) { problems.push("il nome "+i+" deve iniziare con una lettera"); continue; }
+    team.push({ name, initial, shape:shapeOf(initial), number:Number($("number"+i).value) });
+  }
+  if (problems.length) { say("Attenzione: "+problems.join(", ")+".", "bad"); return; }
+
+  settings = { magic:$("magic").value, mirrors:Number($("mirrors").value), speed:Number($("speed").value) };
+  current = team;
+  drawKaleidoscope(team);
+  const before = done.size;
+  MISSIONS.forEach((q,i) => { if (q[1](team)) done.add(i); });
+  showMissions();
+  $("summary").textContent = 'let magia = "'+settings.magic+'"; let specchi = '+settings.mirrors+"; let velocità = "+settings.speed+";";
+  team.forEach(p => {
+    const line = document.createElement("div");
+    const name = document.createElement("span");
+    name.className = "var"; name.textContent = p.name.toUpperCase();
+    line.append(name, " – Iniziale "+p.initial+" – Forma "+SHAPES[p.shape]+" – Colore "+COLORS[p.number-1][0]);
+    $("summary").append(line);
+  });
+  say(done.size > before ? "Evviva! Hai conquistato un nuovo formaggio! 🧀" : "Fatto! Ora cambia UNA sola variabile: cosa pensi che succederà?", "good");
+  $("canvas").scrollIntoView({behavior:"smooth", block:"nearest"});
+}
+
+function newTeam() {
+  for (let i=1; i<=5; i++) { $("name"+i).value = ""; $("number"+i).value = String(i); }
+  $("magic").value = "anelli"; $("mirrors").value = "8"; $("speed").value = "1";
+  current = []; angle = 0; done.clear(); showMissions();
+  drawKaleidoscope([]);
+  $("summary").textContent = "Qui comparirà il riepilogo delle scelte.";
+  say("Inserite i nomi e premete CREA IL CALEIDOSCOPIO.");
+}
+
+buildPage();
+$("create").addEventListener("click", create);
+$("reset").addEventListener("click", newTeam);
+["magic","mirrors","speed"].forEach(id => $(id).addEventListener("change", () => say("Variabile cambiata. Prevedi il risultato e premi CREA!")));
+newTeam();
+animate();
+</script>
+</body>
+</html>
