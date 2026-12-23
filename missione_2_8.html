@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La missione di Geronimo – Percorso 4</title>
+<style>
+:root { --ink:#243047; --blue:#2463a6; --cream:#fff8e9; }
+* { box-sizing:border-box; }
+body { margin:0; font-family:system-ui,-apple-system,Segoe UI,sans-serif; color:var(--ink); background:#eef3f8; }
+main { max-width:1100px; margin:auto; padding:20px; }
+header,.panel { background:white; border-radius:18px; padding:18px 22px; box-shadow:0 3px 14px #1e355014; }
+h1 { margin:0 0 6px; font-size:clamp(1.5rem,3vw,2.2rem); }
+header p { margin:0; line-height:1.45; }
+.layout { display:grid; grid-template-columns:minmax(280px,1.05fr) minmax(310px,.95fr); gap:18px; margin-top:18px; align-items:start; }
+h2 { font-size:1.15rem; margin:0 0 12px; }
+#board { display:grid; grid-template-columns:repeat(8,1fr); gap:4px; width:min(100%,520px); margin:auto; }
+.cell { aspect-ratio:1; border-radius:8px; background:#e9f0e5; display:grid; place-items:center; font-size:clamp(.9rem,3vw,1.8rem); border:1px solid #d5e0d1; }
+.cell.wall { background:#64748b; border-color:#64748b; }
+.cell.start { background:#dcecff; }
+.cell.goal { background:#fff0bd; }
+.cell.visited { background:#c9e8d2; }
+.cell.player { outline:3px solid var(--blue); outline-offset:-3px; background:#dcecff; }
+.legend { display:flex; flex-wrap:wrap; gap:12px; margin:12px 0 0; font-size:.86rem; }
+.controls { display:grid; grid-template-columns:1fr 1fr; gap:11px; }
+label { display:block; font-weight:650; font-size:.9rem; margin-bottom:5px; }
+select { width:100%; padding:9px; border:1px solid #b9c6d5; border-radius:9px; font:inherit; background:white; }
+.code { margin-top:14px; background:#172235; color:#e7f0ff; padding:13px 15px; border-radius:12px; font:.87rem/1.65 ui-monospace,SFMono-Regular,Consolas,monospace; overflow-wrap:anywhere; }
+.code .var { color:#ffd477; }
+.actions { display:flex; flex-wrap:wrap; gap:9px; margin-top:14px; }
+button { border:0; border-radius:10px; padding:11px 15px; font:650 .95rem system-ui; cursor:pointer; }
+button.primary { background:var(--blue); color:white; }
+button.secondary { background:#e8eef5; color:var(--ink); }
+button:focus-visible,select:focus-visible { outline:3px solid #f0b52c; outline-offset:2px; }
+#message { min-height:54px; margin-top:12px; border-radius:10px; padding:12px; background:#f2f5f8; line-height:1.4; }
+#message.good { background:#81d881; color:#205c37; }
+#message.bad { background:#fff0e8; color:#87401f; }
+.hint { color:#58677c; font-size:.89rem; line-height:1.45; }
+.challenge { margin-top:14px; padding:12px; background:var(--cream); border-radius:12px; line-height:1.4; }
+.challenge strong { display:block; margin-bottom:4px; }
+.level { display:inline-block; background:#e8eef8; color:#24558b; font-size:.8rem; font-weight:750; padding:4px 9px; border-radius:20px; margin-bottom:8px; }
+@media(max-width:740px) { .layout { grid-template-columns:1fr; } main { padding:12px; } header,.panel { padding:14px; } }
+footer { text-align:center; margin-top:20px; padding:15px; }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="level">LIVELLO 2 · DUE SVOLTE</div>
+  <h1>🧀 La missione di Geronimo – Percorso 8</h1>
+  <p>Geronimo deve fare due svolte per raggiungere il formaggio. Programmare tutte le mosse</p>
+</header>
+
+<div class="layout">
+  <section class="panel">
+    <h2>La nuova mappa di Topazia</h2>
+    <div id="board" aria-label="Griglia del percorso"></div>
+    <div class="legend">
+      <span>🐭 Geronimo</span>
+      <span>🧀 Formaggio</span>
+      <span>🪨 Muro</span>
+      <span>🟩 Casella attraversata</span>
+    </div>
+    <div id="message" role="status" aria-live="polite">
+      Imposta le sei variabili. Prima di eseguire, prova a prevedere il percorso completo.
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Il programma: sei variabili</h2>
+    <p class="hint">Ora ci sono <b>due svolte</b> e tre tratti da percorrere. Ogni tratto ha il suo numero di passi.</p>
+
+    <div class="controls">
+      <div>
+        <label for="direction">1. direzioneIniziale</label>
+        <select id="direction">
+          <option value="su">Su</option>
+          <option value="destra" selected>Destra</option>
+          <option value="giù">Giù</option>
+          <option value="sinistra">Sinistra</option>
+        </select>
+      </div>
+
+      <div>
+        <label for="before">2. passiPrima</label>
+        <select id="before">
+          <option>1</option>
+          <option>2</option>
+          <option>3</option>
+          <option>4</option>
+          <option selected>5</option>
+          <option>6</option>
+          <option>7</option>
+        </select>
+      </div>
+
+      <div>
+        <label for="turn1">3. primaSvolta</label>
+        <select id="turn1">
+          <option value="destra" selected>Destra</option>
+          <option value="sinistra">Sinistra</option>
+        </select>
+      </div>
+
+      <div>
+        <label for="middle">4. passiCentrali</label>
+        <select id="middle">
+          <option>1</option>
+          <option>2</option>
+          <option>3</option>
+          <option>4</option>
+          <option>5</option>
+          <option selected>6</option>
+          <option>7</option>
+        </select>
+      </div>
+
+      <div>
+        <label for="turn2">5. secondaSvolta</label>
+        <select id="turn2">
+          <option value="destra">Destra</option>
+          <option value="sinistra" selected>Sinistra</option>
+        </select>
+      </div>
+
+      <div>
+        <label for="after">6. passiFinali</label>
+        <select id="after">
+          <option>1</option>
+          <option>2</option>
+          <option>3</option>
+          <option selected>4</option>
+          <option>5</option>
+          <option>6</option>
+          <option>7</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="code" id="code"></div>
+
+    <div class="actions">
+      <button class="primary" id="run">▶ ESEGUI</button>
+      <button class="secondary" id="reset">↺ Ripristina</button>
+    </div>
+
+    <div class="challenge">
+      <strong>🎯 La sfida</strong>
+      Trova la combinazione che porta Geronimo al formaggio. Poi prova a cambiare una sola variabile: riesci a capire perché il percorso non funziona più?
+    </div>
+  </section>
+</div>
+
+<footer>
+  Attività classe 3^ Scuola Primaria Revello · 07/01/2027 - Giancarlo il papà di Ludovico
+</footer>
+</main>
+
+<script>
+const SIZE=8;
+
+const START={r:6,c:6};
+const GOAL={r:2,c:3};
+
+const walls=new Set([
+  "6,1",
+  "6,4",
+  "5,2",
+  "5,7",
+  "3,1",
+  "3,6",
+  "2,6",
+  "1,3",
+  "1,7",
+  "7,4"
+]);
+
+const dirs=[
+  {r:-1,c:0},
+  {r:0,c:1},
+  {r:1,c:0},
+  {r:0,c:-1}
+];
+
+const dirNames=["su","destra","giù","sinistra"];
+const $=id=>document.getElementById(id);
+
+let runToken=0;
+
+function values(){
+  return {
+    direction:$("direction").value,
+    before:+$("before").value,
+    turn1:$("turn1").value,
+    middle:+$("middle").value,
+    turn2:$("turn2").value,
+    after:+$("after").value
+  };
+}
+
+function updateCode(){
+  const v=values();
+
+  $("code").innerHTML=
+    '<span class="var">let direzioneIniziale</span> = "'+v.direction+'";<br>'+
+    '<span class="var">let passiPrima</span> = '+v.before+';<br>'+
+    '<span class="var">let primaSvolta</span> = "'+v.turn1+'";<br>'+
+    '<span class="var">let passiCentrali</span> = '+v.middle+';<br>'+
+    '<span class="var">let secondaSvolta</span> = "'+v.turn2+'";<br>'+
+    '<span class="var">let passiFinali</span> = '+v.after+';';
+}
+
+function draw(player=START,visited=[]){
+  const board=$("board");
+  board.innerHTML="";
+
+  const seen=new Set(visited.map(p=>p.r+","+p.c));
+
+  for(let r=0;r<SIZE;r++){
+    for(let c=0;c<SIZE;c++){
+      const el=document.createElement("div");
+      el.className="cell";
+      const key=r+","+c;
+
+      if(walls.has(key)){
+        el.classList.add("wall");
+        el.textContent="🪨";
+      } else {
+        if(seen.has(key))el.classList.add("visited");
+        if(r===START.r&&c===START.c)el.classList.add("start");
+        if(r===GOAL.r&&c===GOAL.c){
+          el.classList.add("goal");
+          el.textContent="🧀";
+        }
+        if(r===player.r&&c===player.c){
+          el.classList.add("player");
+          el.textContent="🐭";
+        }
+      }
+
+      board.appendChild(el);
+    }
+  }
+}
+
+function say(msg,kind=""){
+  $("message").textContent=msg;
+  $("message").className=kind;
+}
+
+function wait(ms){
+  return new Promise(resolve=>setTimeout(resolve,ms));
+}
+
+async function execute(){
+  const token=++runToken;
+  const v=values();
+
+  let p={...START};
+  let d=dirNames.indexOf(v.direction);
+  let visited=[{...START}];
+
+  if(d<0)d=0;
+
+  draw(p,visited);
+  say("Geronimo parte…");
+
+  const instructions=[
+    v.before,
+    v.turn1,
+    v.middle,
+    v.turn2,
+    v.after
+  ];
+
+  for(const instruction of instructions){
+    if(token!==runToken)return;
+
+    if(instruction==="destra"){
+      d=(d+1)%4;
+    } else if(instruction==="sinistra"){
+      d=(d+3)%4;
+    } else {
+      for(let i=0;i<instruction;i++){
+        if(token!==runToken)return;
+
+        const next={
+          r:p.r+dirs[d].r,
+          c:p.c+dirs[d].c
+        };
+
+        if(next.r<0||next.r>=SIZE||next.c<0||next.c>=SIZE){
+          draw(p,visited);
+          say("Geronimo è uscito dalla mappa! Controlla il numero di passi e riprova.","bad");
+          return;
+        }
+
+        if(walls.has(next.r+","+next.c)){
+          draw(p,visited);
+          say("Geronimo ha trovato un muro. Il programma si ferma: modifica le variabili per trovare un'altra strada.","bad");
+          return;
+        }
+
+        p=next;
+        visited.push({...p});
+        draw(p,visited);
+        await wait(220);
+      }
+    }
+  }
+
+  if(token!==runToken)return;
+
+  if(p.r===GOAL.r&&p.c===GOAL.c){
+    say("Missione compiuta! Due svolte, tre tratti e il formaggio è conquistato! 🧀","good");
+  } else {
+    say("Geronimo è arrivato in un'altra casella. Osserva la sua posizione e correggi il programma.","bad");
+  }
+}
+
+["direction","before","turn1","middle","turn2","after"].forEach(id=>{
+  $(id).addEventListener("change",()=>{
+    runToken++;
+    draw();
+    updateCode();
+    say("Variabile aggiornata. Prevedi il percorso completo e premi ESEGUI.");
+  });
+});
+
+$("run").addEventListener("click",execute);
+
+$("reset").addEventListener("click",()=>{
+  runToken++;
+
+  $("direction").value="destra";
+  $("before").value="5";
+  $("turn1").value="destra";
+  $("middle").value="6";
+  $("turn2").value="sinistra";
+  $("after").value="4";
+
+  updateCode();
+  draw();
+  say("Valori iniziali ripristinati. Prova il percorso 4!");
+});
+
+updateCode();
+draw();
+</script>
+</body>
+</html>
